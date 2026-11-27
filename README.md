@@ -49,4 +49,5 @@ Reglas destacadas:
 
 ---
 Programación II (SS300) · Universidad Popular del Cesar
+
 Proyecto académico con fines educativos.
