@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package modelo.entidades;
 
 import java.util.ArrayList;
@@ -16,7 +12,7 @@ public class Equipo {
     private int id;
     private String nombre;
     private String ciudad;
-    private List<Jugador> jugadores;
+    private List<Jugador> jugadores = new ArrayList<>();
 
     public Equipo() {
     }
@@ -25,7 +21,6 @@ public class Equipo {
         this.id = id;
         this.nombre = nombre;
         this.ciudad = ciudad;
-        this.jugadores = new ArrayList<>();
     }
 
     public int getId() {
@@ -57,10 +52,13 @@ public class Equipo {
     }
 
     public void setJugadores(List<Jugador> jugadores) {
-        this.jugadores = jugadores;
+        this.jugadores = jugadores != null ? jugadores : new ArrayList<>();
     }
 
-    //métodos
+    public boolean tieneJugadores() {
+        return !jugadores.isEmpty();
+    }
+
     public boolean tieneJugador(int idJugador) {
         for (Jugador j : jugadores) {
             if (j.getId() == idJugador) {
@@ -70,15 +68,18 @@ public class Equipo {
         return false;
     }
 
-    public boolean agregarJugador(Jugador jugador) {
-        if (jugador == null) {
-            return false;
-        }
-
+    public boolean dorsalOcupado(int dorsal, int idJugadorExcluido) {
         for (Jugador j : jugadores) {
-            if (tieneJugador(jugador.getId()) || j.getDorsal() == jugador.getDorsal()) {
-                return false;
+            if (j.getDorsal() == dorsal && j.getId() != idJugadorExcluido) {
+                return true;
             }
+        }
+        return false;
+    }
+
+    public boolean agregarJugador(Jugador jugador) {
+        if (jugador == null || tieneJugador(jugador.getId()) || dorsalOcupado(jugador.getDorsal(), jugador.getId())) {
+            return false;
         }
         return jugadores.add(jugador);
     }
@@ -87,16 +88,15 @@ public class Equipo {
         if (jugador == null) {
             return false;
         }
-        return jugadores.remove(jugador);
+        return jugadores.removeIf(j -> j.getId() == jugador.getId());
     }
 
     public boolean quitarJugadorPorDorsal(int dorsal) {
-        for (Jugador j : jugadores) {
-            if (j.getDorsal() == dorsal) {
-                return jugadores.remove(j);
-            }
-        }
-        return false;
+        return jugadores.removeIf(j -> j.getDorsal() == dorsal);
     }
 
+    @Override
+    public String toString() {
+        return id + " - " + nombre;
+    }
 }
