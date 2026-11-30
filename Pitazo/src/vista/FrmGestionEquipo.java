@@ -4,6 +4,15 @@
  */
 package vista;
 
+import controlador.EquipoControlador;
+import controlador.ReglaNegocioException;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import modelo.entidades.Equipo;
+import modelo.entidades.Equipo;
+
 /**
  *
  * @author jhosh0
@@ -11,13 +20,87 @@ package vista;
 public class FrmGestionEquipo extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrmGestionEquipo.class.getName());
+    
+    private final EquipoControlador equipoControlador;
+    private DefaultTableModel modeloTabla;
+
 
     /**
      * Creates new form FrmEquipo
      */
-    public FrmGestionEquipo() {
+    public FrmGestionEquipo(EquipoControlador equipoControlador) {
         initComponents();
+        
+        this.equipoControlador = equipoControlador;
+        initComponents();
+        configurarTabla();
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        cargarTabla();
+
+        // Al recibir el foco, la tabla se refresca por si otra ventana cambió datos.
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowActivated(WindowEvent e) {
+                cargarTabla();
+            }
+        });
+
     }
+    
+    private void configurarTabla() {
+        modeloTabla = new DefaultTableModel(new Object[]{"ID", "Nombre", "Ciudad"}, 0) {
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false; // tabla de solo lectura
+            }
+        };
+        tblEquipos.setModel(modeloTabla);
+    }
+
+    private void cargarTabla() {
+        try {
+            modeloTabla.setRowCount(0);
+            for (Equipo e : equipoControlador.listarEquipos()) {
+                modeloTabla.addRow(new Object[]{e.getId(), e.getNombre(), e.getCiudad()});
+            }
+        } catch (ReglaNegocioException ex) {
+            mostrarAviso(ex.getMessage());
+        }
+    }
+    
+    private void limpiarCampos() {
+        txtId.setText("");
+        txtNombre.setText("");
+        txtCiudad.setText("");
+        tblEquipos.clearSelection();
+        txtId.requestFocus();
+    }
+
+    private void mostrarAviso(String mensaje) {
+        JOptionPane.showMessageDialog(this, mensaje, "Aviso", JOptionPane.WARNING_MESSAGE);
+    }
+
+    private void mostrarInfo(String mensaje) {
+        JOptionPane.showMessageDialog(this, mensaje, "Información", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    //confirmación antes de borrar.
+    private boolean confirmarEliminacion() {
+        return JOptionPane.showConfirmDialog(this, "¿Está seguro de eliminar este equipo?",
+                "Confirmar eliminación", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
+    }
+
+    private void seleccionarFila(int id) {
+        for (int i = 0; i < modeloTabla.getRowCount(); i++) {
+            if (Integer.parseInt(modeloTabla.getValueAt(i, 0).toString()) == id) {
+                tblEquipos.setRowSelectionInterval(i, i);
+                return;
+            }
+        }
+    }
+
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -47,6 +130,8 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Equipos - FrmGestionEquipo");
+        setMaximumSize(new java.awt.Dimension(740, 480));
+        setMinimumSize(new java.awt.Dimension(740, 480));
         setPreferredSize(new java.awt.Dimension(740, 480));
 
         pnlEncabezado.setBackground(new java.awt.Color(28, 52, 94));
@@ -137,7 +222,7 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
                     .addComponent(txtNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(txtCiudad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
-                .addComponent(scrollTabla, javax.swing.GroupLayout.DEFAULT_SIZE, 411, Short.MAX_VALUE)
+                .addComponent(scrollTabla, javax.swing.GroupLayout.DEFAULT_SIZE, 612, Short.MAX_VALUE)
                 .addContainerGap())
             .addGroup(pnlContenidoLayout.createSequentialGroup()
                 .addGap(102, 102, 102)
@@ -184,21 +269,30 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
                     .addComponent(btnLimpiar)
                     .addComponent(btnVolver)
                     .addComponent(btnActualizar))
-                .addContainerGap(66, Short.MAX_VALUE))
+                .addContainerGap(44, Short.MAX_VALUE))
         );
 
         pnlContenidoLayout.linkSize(javax.swing.SwingConstants.VERTICAL, new java.awt.Component[] {btnActualizar, btnEliminar, btnGuardar, btnLimpiar, btnVolver});
 
         pnlContenidoLayout.linkSize(javax.swing.SwingConstants.VERTICAL, new java.awt.Component[] {txtCiudad, txtId, txtNombre});
 
-        getContentPane().add(pnlContenido, java.awt.BorderLayout.PAGE_END);
+        getContentPane().add(pnlContenido, java.awt.BorderLayout.CENTER);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
         // TODO add your handling code here:
-        
+    try {
+        equipoControlador.registrar(txtId.getText(), txtNombre.getText(), txtCiudad.getText());
+        mostrarInfo("Equipo registrado correctamente.");
+        cargarTabla();
+        limpiarCampos();
+    } catch (ReglaNegocioException | IOException ex) {
+        mostrarAviso(ex.getMessage());
+    }
+}
+
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnActualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarActionPerformed
@@ -239,7 +333,7 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new FrmGestionEquipo().setVisible(true));
+        //java.awt.EventQueue.invokeLater(() -> new FrmGestionEquipo().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

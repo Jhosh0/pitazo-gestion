@@ -4,6 +4,16 @@
  */
 package vista;
 
+import controlador.CampeonatoControlador;
+import controlador.EquipoControlador;
+import controlador.EstadisticaControlador;
+import controlador.JugadorControlador;
+import controlador.PartidoControlador;
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+import modelo.entidades.Rol;
+import modelo.entidades.Usuario;
+
 /**
  *
  * @author jhosh0
@@ -12,14 +22,111 @@ public class FrmPrincipal extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrmPrincipal.class.getName());
 
+    private final Usuario usuario;
+    private final EquipoControlador equipoControlador;
+    private final JugadorControlador jugadorControlador;
+    private final CampeonatoControlador campeonatoControlador;
+    private final PartidoControlador partidoControlador;
+    private final EstadisticaControlador estadisticaControlador;
+    private final Runnable alCerrarSesion;
+    
+    
     /**
      * Creates new form FrmPrincipal
      */
-    public FrmPrincipal() {
+    public FrmPrincipal(Usuario usuario,
+                        EquipoControlador equipoControlador,
+                        JugadorControlador jugadorControlador,
+                        CampeonatoControlador campeonatoControlador,
+                        PartidoControlador partidoControlador,
+                        EstadisticaControlador estadisticaControlador,
+                        Runnable alCerrarSesion) {
+        this.usuario = usuario;
+        this.equipoControlador = equipoControlador;
+        this.jugadorControlador = jugadorControlador;
+        this.campeonatoControlador = campeonatoControlador;
+        this.partidoControlador = partidoControlador;
+        this.estadisticaControlador = estadisticaControlador;
+        this.alCerrarSesion = alCerrarSesion;
+
         initComponents();
-        
-        
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        // El botón de arriba a la derecha muestra el nombre del usuario que inició sesión.
+        btnUsuario.setText(usuario.getNombreUsuario());
+        btnUsuario.setToolTipText(usuario.getNombreCompleto() + " - "
+                + usuario.getRol().name().toLowerCase());
+
+        conectarBotones();
     }
+    
+    private void conectarBotones() {
+        btnEstadios.addActionListener(e -> abrirEstadios());
+        btnTorneos.addActionListener(e -> abrirTorneos());
+        btnEquipos.addActionListener(e -> abrirEquipos());
+        btnJugadores.addActionListener(e -> abrirJugadores());
+        btnPartidos.addActionListener(e -> abrirPartidos());
+        btnEstadisticas.addActionListener(e -> abrirEstadisticas());
+        btnCerrarSesion.addActionListener(e -> cerrarSesion());
+        btnUsuario.addActionListener(e -> mostrarPerfil());
+    }
+    
+    private void abrirEquipos() {
+        if (tieneAcceso(true)) abrirModulo(new FrmGestionEquipo(equipoControlador));
+    }
+
+    private void abrirJugadores() {
+        if (tieneAcceso(true)) abrirModulo(new FrmGestionJugador(jugadorControlador, this));
+    }
+
+    private void abrirTorneos() {
+        if (tieneAcceso(true)) abrirModulo(new FrmGestionCampeonato(campeonatoControlador, this));
+    }
+
+    private void abrirPartidos() {
+        if (tieneAcceso(false)) abrirModulo(new formPartidos(partidoControlador));
+    }
+
+    private void abrirEstadisticas() {
+        if (tieneAcceso(false)) abrirModulo(new FrmEstadisticaJugador(estadisticaControlador, this));
+    }
+
+    private void abrirEstadios() {
+        if (!tieneAcceso(true)) return;
+        JOptionPane.showMessageDialog(this, "El módulo de Estadios está en desarrollo.",
+                "Módulo en desarrollo", JOptionPane.INFORMATION_MESSAGE);
+        // TODO persona de Estadios: abrirModulo(new FrmGestionEstadio(estadioControlador, this));
+    }
+    
+
+        private void cerrarSesion() {
+        int respuesta = JOptionPane.showConfirmDialog(this, "¿Desea cerrar la sesión?",
+                "Cerrar sesión", JOptionPane.YES_NO_OPTION);
+        if (respuesta == JOptionPane.YES_OPTION) {
+            alCerrarSesion.run(); // vuelve a mostrar el login
+            dispose();
+        }
+    }
+    
+
+     private void mostrarPerfil() {
+        JOptionPane.showMessageDialog(this,
+                "Usuario: " + usuario.getNombreUsuario() + "\n"
+                + "Nombre: " + usuario.getNombreCompleto() + "\n"
+                + "Perfil: " + usuario.getRol().name().toLowerCase(),
+                "Sesión activa", JOptionPane.INFORMATION_MESSAGE);
+        
+        
+    private boolean tieneAcceso(boolean soloAdministrador) {
+        if (soloAdministrador && usuario.getRol() != Rol.ADMINISTRADOR) {
+            JOptionPane.showMessageDialog(this, "Su perfil no tiene acceso a este módulo.",
+                    "Acceso restringido", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+        return true;
+    }
+        
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -39,6 +146,8 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnEquipos = new javax.swing.JButton();
         btnJugadores = new javax.swing.JButton();
         btnPartidos = new javax.swing.JButton();
+        btnEstadisticas = new javax.swing.JButton();
+        btnCerrarSesión = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Gestión de Estadios y Torneos - Panel Principal");
@@ -124,6 +233,24 @@ public class FrmPrincipal extends javax.swing.JFrame {
         btnPartidos.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
         btnPartidos.addActionListener(this::btnPartidosActionPerformed);
 
+        btnEstadisticas.setBackground(new java.awt.Color(255, 255, 255));
+        btnEstadisticas.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
+        btnEstadisticas.setForeground(new java.awt.Color(28, 52, 94));
+        btnEstadisticas.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/result.png"))); // NOI18N
+        btnEstadisticas.setText("Estadísticas");
+        btnEstadisticas.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btnEstadisticas.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        btnEstadisticas.addActionListener(this::btnEstadisticasActionPerformed);
+
+        btnCerrarSesión.setBackground(new java.awt.Color(255, 255, 255));
+        btnCerrarSesión.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        btnCerrarSesión.setForeground(new java.awt.Color(28, 52, 94));
+        btnCerrarSesión.setText("Cerrar Sesión");
+        btnCerrarSesión.setBorderPainted(false);
+        btnCerrarSesión.setContentAreaFilled(false);
+        btnCerrarSesión.setFocusPainted(false);
+        btnCerrarSesión.addActionListener(this::btnCerrarSesiónActionPerformed);
+
         javax.swing.GroupLayout pnlContenidoLayout = new javax.swing.GroupLayout(pnlContenido);
         pnlContenido.setLayout(pnlContenidoLayout);
         pnlContenidoLayout.setHorizontalGroup(
@@ -132,17 +259,23 @@ public class FrmPrincipal extends javax.swing.JFrame {
                 .addGap(0, 143, Short.MAX_VALUE)
                 .addGroup(pnlContenidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlContenidoLayout.createSequentialGroup()
-                        .addComponent(btnEstadios, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnTorneos, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnEquipos, javax.swing.GroupLayout.PREFERRED_SIZE, 169, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGroup(pnlContenidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addGroup(pnlContenidoLayout.createSequentialGroup()
+                                .addComponent(btnJugadores, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(btnPartidos, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnEstadisticas, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addGroup(pnlContenidoLayout.createSequentialGroup()
+                                .addComponent(btnEstadios, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(btnTorneos, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(btnEquipos, javax.swing.GroupLayout.PREFERRED_SIZE, 169, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addGap(138, 138, 138))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlContenidoLayout.createSequentialGroup()
-                        .addComponent(btnJugadores, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnPartidos, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(273, 273, 273))))
+                        .addComponent(btnCerrarSesión)
+                        .addGap(472, 472, 472))))
         );
 
         pnlContenidoLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {btnEquipos, btnEstadios, btnJugadores, btnPartidos, btnTorneos});
@@ -157,10 +290,13 @@ public class FrmPrincipal extends javax.swing.JFrame {
                         .addComponent(btnEquipos)
                         .addComponent(btnTorneos, javax.swing.GroupLayout.Alignment.LEADING)))
                 .addGap(18, 18, 18)
-                .addGroup(pnlContenidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(btnPartidos)
-                    .addComponent(btnJugadores))
-                .addContainerGap(162, Short.MAX_VALUE))
+                .addGroup(pnlContenidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(btnPartidos, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnJugadores, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnEstadisticas, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(57, 57, 57)
+                .addComponent(btnCerrarSesión)
+                .addContainerGap(70, Short.MAX_VALUE))
         );
 
         pnlContenidoLayout.linkSize(javax.swing.SwingConstants.VERTICAL, new java.awt.Component[] {btnEquipos, btnEstadios, btnJugadores, btnPartidos, btnTorneos});
@@ -171,7 +307,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnEstadiosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEstadiosActionPerformed
-        // TODO add your handling code here:
+       // TODO add your handling code here:
     }//GEN-LAST:event_btnEstadiosActionPerformed
 
     private void btnTorneosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTorneosActionPerformed
@@ -193,6 +329,14 @@ public class FrmPrincipal extends javax.swing.JFrame {
     private void btnPartidosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPartidosActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_btnPartidosActionPerformed
+
+    private void btnEstadisticasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEstadisticasActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnEstadisticasActionPerformed
+
+    private void btnCerrarSesiónActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarSesiónActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnCerrarSesiónActionPerformed
 
     /**
      * @param args the command line arguments
@@ -220,8 +364,10 @@ public class FrmPrincipal extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCerrarSesión;
     private javax.swing.JButton btnEquipos;
     private javax.swing.JButton btnEstadios;
+    private javax.swing.JButton btnEstadisticas;
     private javax.swing.JButton btnJugadores;
     private javax.swing.JButton btnPartidos;
     private javax.swing.JButton btnTorneos;
