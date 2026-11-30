@@ -1,0 +1,10 @@
+1;Pier;Graziani;24;1;1;0;0;0;0;0
+2;Sherman;Cárdenas;32;1;10;0;0;0;0;0
+3;David;Ospina;38;2;1;0;0;0;0;0
+4;Edwin;Cardona;32;2;10;70;1;3;1;0
+5;Radamel;Falcao;39;3;9;0;0;0;0;0
+6;Adrian;Ramos;37;4;20;0;0;0;0;0
+7;Hugo;Rodallega;40;1;9;0;0;0;0;0
+8;Elías;Cabrera;23;2;22;0;0;0;0;0
+9;Juanfer;Quintero;32;7;8;0;0;0;0;0
+10;Dayro;Moreno;41;10;17;0;0;0;0;0
