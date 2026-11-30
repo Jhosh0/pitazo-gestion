@@ -18,6 +18,7 @@ import modelo.entidades.Partido;
  *
  * @author Wilson
  */
+
 public class formPartidos extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(formPartidos.class.getName());
@@ -59,6 +60,8 @@ public class formPartidos extends javax.swing.JFrame {
         }
     }
 
+        // mis metodos
+    
     private void configurarTabla() {
         modeloTabla = new DefaultTableModel(
                 new Object[]{"ID", "Campeonato", "Estadio", "Local", "Visitante", "Fecha", "Marcador", "Estado"}, 0
@@ -160,12 +163,6 @@ public class formPartidos extends javax.swing.JFrame {
     }
         
         
-        
-    
-
-    
-    
-    
     
     /**
      * This method is called from within the constructor to initialize the form.
