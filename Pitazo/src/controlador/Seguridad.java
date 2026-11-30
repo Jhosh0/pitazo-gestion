@@ -1,51 +1,44 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package controlador;
 
-import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
-import java.security.spec.InvalidKeySpecException;
 import java.util.Base64;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
-/**
- *
- * @author jhosh0
- */
-public class Seguridad {
+public final class Seguridad {
+
+    private static final String ALGORITMO = "PBKDF2WithHmacSHA256";
     private static final int ITERACIONES = 65536;
-    private static final int BITS_HASH = 256;
+    private static final int LONGITUD_BITS = 256;
+    private static final int BYTES_SAL = 16;
+    private static final SecureRandom ALEATORIO = new SecureRandom();
 
-    private Seguridad() { }
+    private Seguridad() {
+    }
 
-    //sal aleatoria base64
     public static String generarSal() {
-        byte[] sal = new byte[16];
-        new SecureRandom().nextBytes(sal);
+        byte[] sal = new byte[BYTES_SAL];
+        ALEATORIO.nextBytes(sal);
         return Base64.getEncoder().encodeToString(sal);
     }
 
-    // Calcula el hash de la contraseña con la sal dada.
-    public static String calcularHash(String clave, String salBase64) {
+    public static String calcularHash(char[] contrasena, String sal) {
+        PBEKeySpec spec = new PBEKeySpec(contrasena, Base64.getDecoder().decode(sal), ITERACIONES, LONGITUD_BITS);
         try {
-            PBEKeySpec spec = new PBEKeySpec(clave.toCharArray(),
-                    Base64.getDecoder().decode(salBase64), ITERACIONES, BITS_HASH);
-            SecretKeyFactory fabrica = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
-            return Base64.getEncoder().encodeToString(fabrica.generateSecret(spec).getEncoded());
-        } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
+            byte[] hash = SecretKeyFactory.getInstance(ALGORITMO).generateSecret(spec).getEncoded();
+            return Base64.getEncoder().encodeToString(hash);
+        } catch (GeneralSecurityException e) {
             throw new IllegalStateException("No se pudo calcular el hash de la contraseña.", e);
+        } finally {
+            spec.clearPassword();
         }
     }
 
-    // Compara la contraseña escrita con el hash guardado.
-    public static boolean coincide(String clave, String sal, String hashGuardado) {
-        return MessageDigest.isEqual(
-                calcularHash(clave, sal).getBytes(StandardCharsets.UTF_8),
-                hashGuardado.getBytes(StandardCharsets.UTF_8));
+    public static boolean verificar(char[] contrasena, String sal, String hashGuardado) {
+        byte[] calculado = Base64.getDecoder().decode(calcularHash(contrasena, sal));
+        byte[] guardado = Base64.getDecoder().decode(hashGuardado);
+        return MessageDigest.isEqual(calculado, guardado);
     }
 }

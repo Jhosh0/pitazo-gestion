@@ -8,6 +8,7 @@ import controlador.EquipoControlador;
 import controlador.ReglaNegocioException;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.io.IOException;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import modelo.entidades.Equipo;
@@ -28,34 +29,44 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
     /**
      * Creates new form FrmEquipo
      */
-    public FrmGestionEquipo(EquipoControlador equipoControlador) {
+  public FrmGestionEquipo(EquipoControlador equipoControlador) {
         initComponents();
-        
+        txtId.setEditable(true);
+        txtId.setForeground(java.awt.Color.BLACK);
         this.equipoControlador = equipoControlador;
-        initComponents();
         configurarTabla();
+        setMaximumSize(null);
+        setSize(980, 500);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         cargarTabla();
 
-        // Al recibir el foco, la tabla se refresca por si otra ventana cambió datos.
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowActivated(WindowEvent e) {
                 cargarTabla();
             }
         });
-
     }
     
     private void configurarTabla() {
         modeloTabla = new DefaultTableModel(new Object[]{"ID", "Nombre", "Ciudad"}, 0) {
             @Override
             public boolean isCellEditable(int fila, int columna) {
-                return false; // tabla de solo lectura
+                return false;
             }
         };
         tblEquipos.setModel(modeloTabla);
+        tblEquipos.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                int fila = tblEquipos.getSelectedRow();
+                if (fila >= 0) {
+                    txtId.setText(modeloTabla.getValueAt(fila, 0).toString());
+                    txtNombre.setText(modeloTabla.getValueAt(fila, 1).toString());
+                    txtCiudad.setText(modeloTabla.getValueAt(fila, 2).toString());
+                }
+            }
+        });
     }
 
     private void cargarTabla() {
@@ -139,6 +150,7 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
         pnlEncabezado.setLayout(new java.awt.BorderLayout());
 
         lblTitulo.setFont(new java.awt.Font("Segoe UI", 0, 26)); // NOI18N
+        lblTitulo.setForeground(new java.awt.Color(255, 255, 255));
         lblTitulo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblTitulo.setText("Gestión de Equipos");
         pnlEncabezado.add(lblTitulo, java.awt.BorderLayout.CENTER);
@@ -199,6 +211,7 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
         btnActualizar.addActionListener(this::btnActualizarActionPerformed);
 
         btnEliminar.setText("Eliminar");
+        btnEliminar.addActionListener(this::btnEliminarActionPerformed);
 
         btnLimpiar.setText("Limpiar");
         btnLimpiar.addActionListener(this::btnLimpiarActionPerformed);
@@ -290,26 +303,66 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
         limpiarCampos();
     } catch (ReglaNegocioException | IOException ex) {
         mostrarAviso(ex.getMessage());
-    }
-}
+   }
+
 
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnActualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarActionPerformed
         // TODO add your handling code here:
+       equipoControlador.actualizar(txtId.getText(), txtNombre.getText(), txtCiudad.getText());
+        mostrarInfo("Equipo actualizado correctamente.");
+        cargarTabla();
+        limpiarCampos();
     }//GEN-LAST:event_btnActualizarActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
         // TODO add your handling code here:
+        limpiarCampos();
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
         // TODO add your handling code here:
+       for (java.awt.Window w : java.awt.Window.getWindows()) {
+            if (w instanceof FrmPrincipal) {
+                w.setVisible(true);
+                w.toFront();
+                break;
+            }
+        }
+        dispose();
     }//GEN-LAST:event_btnVolverActionPerformed
 
     private void btnGuardarMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnGuardarMouseClicked
         // TODO add your handling code here:
+        try {
+            equipoControlador.registrar(txtId.getText(), txtNombre.getText(), txtCiudad.getText());
+            mostrarInfo("Equipo registrado correctamente.");
+            cargarTabla();
+            limpiarCampos();
+        } catch (ReglaNegocioException | IOException ex) {
+            mostrarAviso(ex.getMessage());
+        }
     }//GEN-LAST:event_btnGuardarMouseClicked
+
+    private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
+        // TODO add your handling code here:
+        if (txtId.getText().trim().isEmpty()) {
+            mostrarAviso("Selecciona o escribe el ID del equipo a eliminar.");
+            return;
+        }
+        if (!confirmarEliminacion()) {
+            return;
+        }
+        try {
+            equipoControlador.eliminar(txtId.getText());
+            mostrarInfo("Equipo eliminado correctamente.");
+            cargarTabla();
+            limpiarCampos();
+        } catch (ReglaNegocioException ex) {
+            mostrarAviso(ex.getMessage());
+        }
+    }//GEN-LAST:event_btnEliminarActionPerformed
 
     /**
      * @param args the command line arguments

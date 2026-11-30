@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package modelo.datos;
 
 import java.io.BufferedReader;
@@ -15,11 +11,10 @@ import java.util.List;
 import modelo.entidades.Rol;
 import modelo.entidades.Usuario;
 
-/**
- *
- * @author jhosh0
- */
-public class RepositorioUsuario {
+public class RepositorioUsuario implements Repositorio<Usuario> {
+
+    private static final int CAMPOS = 6;
+
     private final ArrayList<Usuario> usuarios = new ArrayList<>();
     private final String archivo;
 
@@ -28,8 +23,9 @@ public class RepositorioUsuario {
         cargarArchivo();
     }
 
+    @Override
     public boolean agregar(Usuario usuario) throws IOException {
-        if (usuario == null || existe(usuario.getNombreUsuario())) {
+        if (usuario == null || existe(usuario.getId())) {
             return false;
         }
         usuarios.add(usuario);
@@ -37,25 +33,70 @@ public class RepositorioUsuario {
         return true;
     }
 
-    public Usuario buscarPorNombreUsuario(String nombreUsuario) {
+    @Override
+    public Usuario buscarPorId(int id) throws IOException {
         for (Usuario u : usuarios) {
-            if (u.getNombreUsuario().equalsIgnoreCase(nombreUsuario)) {
+            if (u.getId() == id) {
                 return u;
             }
         }
         return null;
     }
 
-    public boolean existe(String nombreUsuario) {
-        return buscarPorNombreUsuario(nombreUsuario) != null;
+    public Usuario buscarPorNombreUsuario(String nombreUsuario) {
+        if (nombreUsuario == null) {
+            return null;
+        }
+        for (Usuario u : usuarios) {
+            if (u.getNombreUsuario().equalsIgnoreCase(nombreUsuario.trim())) {
+                return u;
+            }
+        }
+        return null;
     }
 
-    public int cantidad() {
-        return usuarios.size();
+    public int contarAdministradores() {
+        int total = 0;
+        for (Usuario u : usuarios) {
+            if (u.esAdministrador()) {
+                total++;
+            }
+        }
+        return total;
     }
 
-    public List<Usuario> listar() {
+    @Override
+    public List<Usuario> listar() throws IOException {
         return new ArrayList<>(usuarios);
+    }
+
+    @Override
+    public boolean actualizar(Usuario usuario) throws IOException {
+        if (usuario == null) {
+            return false;
+        }
+        for (int i = 0; i < usuarios.size(); i++) {
+            if (usuarios.get(i).getId() == usuario.getId()) {
+                usuarios.set(i, usuario);
+                guardarArchivo();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean eliminar(int id) throws IOException {
+        boolean eliminado = usuarios.removeIf(u -> u.getId() == id);
+        if (eliminado) {
+            guardarArchivo();
+        }
+        return eliminado;
+    }
+
+    @Override
+    public boolean existe(int id) throws IOException {
+        return buscarPorId(id) != null;
     }
 
     private void guardarArchivo() throws IOException {
@@ -63,10 +104,15 @@ public class RepositorioUsuario {
         if (fichero.getParentFile() != null) {
             fichero.getParentFile().mkdirs();
         }
+
         try (PrintWriter pw = new PrintWriter(new FileWriter(fichero))) {
             for (Usuario u : usuarios) {
-                pw.println(u.getNombreUsuario() + ";" + u.getNombreCompleto() + ";"
-                        + u.getRol().name() + ";" + u.getSal() + ";" + u.getHash());
+                pw.println(u.getId() + ";"
+                        + u.getNombreUsuario() + ";"
+                        + u.getNombreCompleto() + ";"
+                        + u.getRol().name() + ";"
+                        + u.getSal() + ";"
+                        + u.getHash());
             }
         }
     }
@@ -76,16 +122,27 @@ public class RepositorioUsuario {
         if (!fichero.exists()) {
             return;
         }
+
         try (BufferedReader br = new BufferedReader(new FileReader(fichero))) {
             String linea;
             while ((linea = br.readLine()) != null) {
-                String[] d = linea.split(";", -1);
-                if (d.length == 5) {
-                    try {
-                        usuarios.add(new Usuario(d[0], d[1], Rol.valueOf(d[2]), d[3], d[4]));
-                    } catch (IllegalArgumentException ex) {
-                        throw new IOException("Rol inválido en " + archivo + ": " + linea);
-                    }
+                if (linea.trim().isEmpty()) {
+                    continue;
+                }
+                String[] datos = linea.split(";", -1);
+                if (datos.length != CAMPOS) {
+                    throw new IOException("Línea con formato inválido en " + archivo + ": " + linea);
+                }
+                try {
+                    usuarios.add(new Usuario(
+                            Integer.parseInt(datos[0].trim()),
+                            datos[1],
+                            datos[2],
+                            Rol.valueOf(datos[3].trim()),
+                            datos[4],
+                            datos[5]));
+                } catch (IllegalArgumentException ex) {
+                    throw new IOException("Dato inválido en " + archivo + ": " + linea, ex);
                 }
             }
         }

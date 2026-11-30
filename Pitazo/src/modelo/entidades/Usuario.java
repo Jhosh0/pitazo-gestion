@@ -1,21 +1,19 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package modelo.entidades;
 
-/**
- *
- * @author jhosh0
- */
 public class Usuario {
-    private final String nombreUsuario;
-    private final String nombreCompleto;
-    private final Rol rol;
-    private final String sal;
-    private final String hash;
 
-    public Usuario(String nombreUsuario, String nombreCompleto, Rol rol, String sal, String hash) {
+    private final int id;
+    private String nombreUsuario;
+    private String nombreCompleto;
+    private Rol rol;
+    private String sal;
+    private String hash;
+
+    public Usuario(int id, String nombreUsuario, String nombreCompleto, Rol rol, String sal, String hash) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("El ID debe ser mayor a 0");
+        }
+        this.id = id;
         this.nombreUsuario = nombreUsuario;
         this.nombreCompleto = nombreCompleto;
         this.rol = rol;
@@ -23,10 +21,57 @@ public class Usuario {
         this.hash = hash;
     }
 
-    public String getNombreUsuario() { return nombreUsuario; }
-    public String getNombreCompleto() { return nombreCompleto; }
-    public Rol getRol() { return rol; }
-    public String getSal() { return sal; }
-    public String getHash() { return hash; }
+    public int getId() {
+        return id;
+    }
 
+    public String getNombreUsuario() {
+        return nombreUsuario;
+    }
+
+    public void setNombreUsuario(String nombreUsuario) {
+        this.nombreUsuario = nombreUsuario;
+    }
+
+    public String getNombreCompleto() {
+        return nombreCompleto;
+    }
+
+    public void setNombreCompleto(String nombreCompleto) {
+        this.nombreCompleto = nombreCompleto;
+    }
+
+    public Rol getRol() {
+        return rol;
+    }
+
+    public void setRol(Rol rol) {
+        this.rol = rol;
+    }
+
+    public String getSal() {
+        return sal;
+    }
+
+    public String getHash() {
+        return hash;
+    }
+
+    public void cambiarCredenciales(String sal, String hash) {
+        this.sal = sal;
+        this.hash = hash;
+    }
+
+    public boolean esAdministrador() {
+        return rol == Rol.ADMINISTRADOR;
+    }
+
+    public boolean puedeAcceder(Modulo modulo) {
+        return rol != null && rol.puedeAcceder(modulo);
+    }
+
+    @Override
+    public String toString() {
+        return nombreUsuario;
+    }
 }

@@ -1,0 +1,10 @@
+1;Alianza Valledupar;Valledupar
+2;Atlético Nacional;Medellín
+3;Millonarios FC;Bogotá
+4;América de Cali;Cali
+5;Junior FC;Barranquilla
+6;Independiente Santa Fe;Bogotá
+7;Independiente Medellín;Medellín
+8;Deportes Tolima;Ibagué
+9;Deportivo Cali;Cali
+10;Once Caldas;Manizales

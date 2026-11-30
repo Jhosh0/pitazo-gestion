@@ -19,6 +19,10 @@ public class EquipoControlador {
     private static final String MSG_ARCHIVO =
             "No se pudo guardar la información. Revise el archivo de datos.";
 
+    public static void actualizar(String text, String text0, String text1) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
     private final Repositorio<Equipo> repoEquipos;
 
     public EquipoControlador(Repositorio<Equipo> repoEquipos) {

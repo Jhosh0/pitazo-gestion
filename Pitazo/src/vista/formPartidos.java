@@ -32,7 +32,7 @@ public class formPartidos extends javax.swing.JFrame {
         initComponents();
        
         setLocationRelativeTo(null);
-
+setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         this.controlador = crearControladorPorDefecto();
         configurarTabla();
         bloquearGoles(true);
@@ -41,7 +41,7 @@ public class formPartidos extends javax.swing.JFrame {
 
     public formPartidos(PartidoControlador controlador) {
         initComponents();
-   
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
 
         this.controlador = (controlador != null) ? controlador : crearControladorPorDefecto();
@@ -651,7 +651,14 @@ public class formPartidos extends javax.swing.JFrame {
 
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
         // TODO add your handling code here:
-        dispose();
+        for (java.awt.Window w : java.awt.Window.getWindows()) {
+        if (w instanceof FrmPrincipal) {
+            w.setVisible(true);
+            w.toFront();
+            break;
+        }
+    }
+    dispose();
     }//GEN-LAST:event_btnVolverActionPerformed
 
     /**
