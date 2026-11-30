@@ -9,6 +9,7 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import modelo.datos.RepositorioEquipo;
 import modelo.datos.RepositorioJugador;
+import vista.FrmPrincipal;
 
 /**
  *
