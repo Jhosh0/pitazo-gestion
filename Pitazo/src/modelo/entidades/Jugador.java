@@ -1,11 +1,5 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package modelo.entidades;
 
-import modelo.entidades.Persona;
-import modelo.entidades.TipoTarjeta;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,35 +10,22 @@ import java.util.List;
 public class Jugador extends Persona {
 
     private Equipo equipo;
+    private int dorsal;
     private int minutosJugados;
     private int goles;
     private int faltas;
-    private boolean expulsado;
-    private int dorsal;
-    private List<TipoTarjeta> tarjetas;
+    private final List<TipoTarjeta> tarjetas = new ArrayList<>();
 
-    public Jugador(int id, String nombre, String apellido, int edad, Equipo equipo) {
+    public Jugador(int id, String nombre, String apellido, int edad, Equipo equipo, int dorsal) {
         super(id, nombre, apellido, edad);
         this.equipo = equipo;
-    }
-
-    public Jugador(int id, String apellido, String nombre, int edad, Equipo equipo, int dorsal, int minutosJugados, int goles, int faltas) {
-    super(id, apellido, nombre, edad);
-    this.equipo = equipo;
-    this.dorsal = dorsal;
-    this.minutosJugados = minutosJugados;   // ahora sí se asigna
-    this.goles = goles;
-    this.faltas = faltas;
-    this.tarjetas = new ArrayList<>(tarjetas);
-    this.expulsado = tarjetas.contains(TipoTarjeta.ROJA);
-}
-
-    public int getDorsal() {
-        return dorsal;
-    }
-
-    public void setDorsal(int dorsal) {
         this.dorsal = dorsal;
+    }
+
+    public Jugador(int id, String nombre, String apellido, int edad, Equipo equipo, int dorsal,
+            int minutosJugados, int goles, int faltas, int amarillas, int rojas) {
+        this(id, nombre, apellido, edad, equipo, dorsal);
+        establecerEstadisticas(minutosJugados, goles, faltas, amarillas, rojas);
     }
 
     public Equipo getEquipo() {
@@ -55,80 +36,83 @@ public class Jugador extends Persona {
         this.equipo = equipo;
     }
 
-    public int getMinutosJugados() {
-        return minutosJugados;
+    public int getDorsal() {
+        return dorsal;
     }
 
-    public void setMinutosJugados(int minutosJugados) {
-        this.minutosJugados = minutosJugados;
+    public void setDorsal(int dorsal) {
+        this.dorsal = dorsal;
+    }
+
+    public int getMinutosJugados() {
+        return minutosJugados;
     }
 
     public int getGoles() {
         return goles;
     }
 
-    public void setGoles(int goles) {
-        this.goles = goles;
-    }
-
     public int getFaltas() {
         return faltas;
     }
 
-    public void setFaltas(int faltas) {
-        this.faltas = faltas;
-    }
-
-    public boolean isExpulsado() {
-        return expulsado;
-    }
-
-    public void setExpulsado(boolean expulsado) {
-        this.expulsado = expulsado;
-    }
-
     public List<TipoTarjeta> getTarjetas() {
-        return tarjetas;
-    }
-
-    public void setTarjetas(List<TipoTarjeta> tarjetas) {
-        this.tarjetas = tarjetas;
+        return new ArrayList<>(tarjetas);
     }
 
     public int contarAmarillas() {
+        return contarTarjetas(TipoTarjeta.AMARILLA);
+    }
+
+    public int contarRojas() {
+        return contarTarjetas(TipoTarjeta.ROJA);
+    }
+
+    public void sacarTarjeta(TipoTarjeta tipo) {
+        if (tipo != null) {
+            tarjetas.add(tipo);
+        }
+    }
+
+    public void sumarEstadisticas(int minutos, int goles, int faltas, int amarillas, int rojas) {
+        this.minutosJugados += minutos;
+        this.goles += goles;
+        this.faltas += faltas;
+        agregarTarjetas(TipoTarjeta.AMARILLA, amarillas);
+        agregarTarjetas(TipoTarjeta.ROJA, rojas);
+    }
+
+    public final void establecerEstadisticas(int minutos, int goles, int faltas, int amarillas, int rojas) {
+        this.minutosJugados = minutos;
+        this.goles = goles;
+        this.faltas = faltas;
+        tarjetas.clear();
+        agregarTarjetas(TipoTarjeta.AMARILLA, amarillas);
+        agregarTarjetas(TipoTarjeta.ROJA, rojas);
+    }
+
+    public String getNombreCompleto() {
+        return getNombre() + " " + getApellido();
+    }
+
+    private void agregarTarjetas(TipoTarjeta tipo, int cantidad) {
+        for (int i = 0; i < cantidad; i++) {
+            tarjetas.add(tipo);
+        }
+    }
+
+    private int contarTarjetas(TipoTarjeta tipo) {
         int contador = 0;
         for (TipoTarjeta t : tarjetas) {
-            if (t == TipoTarjeta.AMARILLA) {
+            if (t == tipo) {
                 contador++;
             }
         }
         return contador;
     }
 
-    public void sacarTarjeta(TipoTarjeta tipo) {
-        if (this.expulsado) {
-            return;
-        }
-
-        this.tarjetas.add(tipo);
-
-        if (tipo == TipoTarjeta.ROJA || contarAmarillas() == 2) {
-            if (tipo == TipoTarjeta.AMARILLA) {
-                this.tarjetas.add(TipoTarjeta.ROJA);
-            }
-            this.expulsado = true;
-        }
-    }
-
     @Override
     public String toString() {
-        return super.toString() + " Equipo: " + equipo
-                + " Dorsal: " + dorsal
-                + " Minutos Jugados: " + minutosJugados
-                + " Goles: " + goles
-                + " Faltas: " + faltas
-                + " Tarjetas: " + tarjetas
-                + " Expulsado: " + expulsado;
+        return "#" + dorsal + " " + getNombreCompleto();
     }
-
 }

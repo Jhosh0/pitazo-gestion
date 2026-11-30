@@ -34,13 +34,9 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
         lblId = new javax.swing.JLabel();
         lblNombre = new javax.swing.JLabel();
         lblCiudad = new javax.swing.JLabel();
-        lblEntrenador = new javax.swing.JLabel();
-        lblCampeonato = new javax.swing.JLabel();
         txtId = new javax.swing.JTextField();
         txtNombre = new javax.swing.JTextField();
         txtCiudad = new javax.swing.JTextField();
-        txtEntrenador = new javax.swing.JTextField();
-        cmbCampeonato = new javax.swing.JComboBox<>();
         scrollTabla = new javax.swing.JScrollPane();
         tblEquipos = new javax.swing.JTable();
         btnGuardar = new javax.swing.JButton();
@@ -78,17 +74,6 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
         lblCiudad.setForeground(new java.awt.Color(28, 52, 94));
         lblCiudad.setText("Ciudad:");
 
-        lblEntrenador.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        lblEntrenador.setForeground(new java.awt.Color(28, 52, 94));
-        lblEntrenador.setText("Entrenador:");
-
-        lblCampeonato.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        lblCampeonato.setForeground(new java.awt.Color(28, 52, 94));
-        lblCampeonato.setText("Campeonato:");
-        lblCampeonato.setMaximumSize(new java.awt.Dimension(100, 25));
-        lblCampeonato.setMinimumSize(new java.awt.Dimension(100, 25));
-        lblCampeonato.setPreferredSize(new java.awt.Dimension(100, 25));
-
         txtId.setEditable(false);
         txtId.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtId.setForeground(new java.awt.Color(230, 230, 230));
@@ -96,14 +81,8 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
         txtNombre.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
 
         txtCiudad.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-
-        txtEntrenador.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        txtEntrenador.setMinimumSize(new java.awt.Dimension(200, 28));
-        txtEntrenador.setPreferredSize(new java.awt.Dimension(200, 28));
-        txtEntrenador.addActionListener(this::txtEntrenadorActionPerformed);
-
-        cmbCampeonato.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        cmbCampeonato.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Seleccione..." }));
+        txtCiudad.setMinimumSize(new java.awt.Dimension(200, 28));
+        txtCiudad.setPreferredSize(new java.awt.Dimension(200, 28));
 
         scrollTabla.setMaximumSize(new java.awt.Dimension(360, 220));
         scrollTabla.setMinimumSize(new java.awt.Dimension(360, 220));
@@ -124,6 +103,11 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
 
         btnGuardar.setText("Guardar");
         btnGuardar.setPreferredSize(new java.awt.Dimension(100, 30));
+        btnGuardar.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnGuardarMouseClicked(evt);
+            }
+        });
         btnGuardar.addActionListener(this::btnGuardarActionPerformed);
 
         btnActualizar.setText("Actualizar");
@@ -144,15 +128,11 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
             .addGroup(pnlContenidoLayout.createSequentialGroup()
                 .addGap(48, 48, 48)
                 .addGroup(pnlContenidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                    .addComponent(lblCampeonato, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(lblEntrenador, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(lblCiudad, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(lblNombre, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(lblNombre, javax.swing.GroupLayout.DEFAULT_SIZE, 100, Short.MAX_VALUE)
                     .addComponent(lblId, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(pnlContenidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(txtEntrenador, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(cmbCampeonato, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(txtId, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(txtNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(txtCiudad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -173,21 +153,19 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
-        pnlContenidoLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {cmbCampeonato, txtCiudad, txtEntrenador, txtId, txtNombre});
-
-        pnlContenidoLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblCampeonato, lblCiudad, lblEntrenador, lblId, lblNombre});
-
         pnlContenidoLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {btnActualizar, btnEliminar, btnGuardar, btnLimpiar, btnVolver});
+
+        pnlContenidoLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {txtCiudad, txtId, txtNombre});
 
         pnlContenidoLayout.setVerticalGroup(
             pnlContenidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlContenidoLayout.createSequentialGroup()
-                .addGroup(pnlContenidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                .addGroup(pnlContenidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(pnlContenidoLayout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(scrollTabla, javax.swing.GroupLayout.PREFERRED_SIZE, 222, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, pnlContenidoLayout.createSequentialGroup()
                         .addGap(47, 47, 47)
+                        .addComponent(scrollTabla, javax.swing.GroupLayout.PREFERRED_SIZE, 222, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(pnlContenidoLayout.createSequentialGroup()
+                        .addGap(94, 94, 94)
                         .addGroup(pnlContenidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(lblId)
                             .addComponent(txtId, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -198,15 +176,7 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
                         .addGap(18, 18, 18)
                         .addGroup(pnlContenidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(lblCiudad)
-                            .addComponent(txtCiudad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
-                        .addGroup(pnlContenidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(lblEntrenador)
-                            .addComponent(txtEntrenador, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
-                        .addGroup(pnlContenidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(lblCampeonato, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(cmbCampeonato, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                            .addComponent(txtCiudad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
                 .addGap(61, 61, 61)
                 .addGroup(pnlContenidoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -217,23 +187,18 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
                 .addContainerGap(66, Short.MAX_VALUE))
         );
 
-        pnlContenidoLayout.linkSize(javax.swing.SwingConstants.VERTICAL, new java.awt.Component[] {cmbCampeonato, txtCiudad, txtEntrenador, txtId, txtNombre});
-
-        pnlContenidoLayout.linkSize(javax.swing.SwingConstants.VERTICAL, new java.awt.Component[] {lblCampeonato, lblCiudad, lblEntrenador, lblId, lblNombre});
-
         pnlContenidoLayout.linkSize(javax.swing.SwingConstants.VERTICAL, new java.awt.Component[] {btnActualizar, btnEliminar, btnGuardar, btnLimpiar, btnVolver});
+
+        pnlContenidoLayout.linkSize(javax.swing.SwingConstants.VERTICAL, new java.awt.Component[] {txtCiudad, txtId, txtNombre});
 
         getContentPane().add(pnlContenido, java.awt.BorderLayout.PAGE_END);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void txtEntrenadorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtEntrenadorActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtEntrenadorActionPerformed
-
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
         // TODO add your handling code here:
+        
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnActualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarActionPerformed
@@ -247,6 +212,10 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_btnVolverActionPerformed
+
+    private void btnGuardarMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnGuardarMouseClicked
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnGuardarMouseClicked
 
     /**
      * @param args the command line arguments
@@ -279,10 +248,7 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
     private javax.swing.JButton btnGuardar;
     private javax.swing.JButton btnLimpiar;
     private javax.swing.JButton btnVolver;
-    private javax.swing.JComboBox<String> cmbCampeonato;
-    private javax.swing.JLabel lblCampeonato;
     private javax.swing.JLabel lblCiudad;
-    private javax.swing.JLabel lblEntrenador;
     private javax.swing.JLabel lblId;
     private javax.swing.JLabel lblNombre;
     private javax.swing.JLabel lblTitulo;
@@ -291,7 +257,6 @@ public class FrmGestionEquipo extends javax.swing.JFrame {
     private javax.swing.JScrollPane scrollTabla;
     private javax.swing.JTable tblEquipos;
     private javax.swing.JTextField txtCiudad;
-    private javax.swing.JTextField txtEntrenador;
     private javax.swing.JTextField txtId;
     private javax.swing.JTextField txtNombre;
     // End of variables declaration//GEN-END:variables

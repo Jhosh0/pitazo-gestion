@@ -1,10 +1,7 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package controlador;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import modelo.datos.Repositorio;
 import modelo.entidades.Equipo;
@@ -20,6 +17,8 @@ public class JugadorControlador {
             "No se pudo guardar la información. Revise el archivo de datos.";
     private static final int EDAD_MINIMA = 10;
     private static final int EDAD_MAXIMA = 60;
+    private static final int DORSAL_MINIMO = 1;
+    private static final int DORSAL_MAXIMO = 99;
 
     private final Repositorio<Jugador> repoJugadores;
     private final Repositorio<Equipo> repoEquipos;
@@ -29,12 +28,13 @@ public class JugadorControlador {
         this.repoEquipos = repoEquipos;
     }
 
-    public void registrar(String idTexto, String apellidoTexto, String nombreTexto, String edadTexto, Equipo equipoElegido) throws ReglaNegocioException {
+    public void registrar(String idTexto, String apellidoTexto, String nombreTexto, String edadTexto,
+            String dorsalTexto, Equipo equipoElegido) throws ReglaNegocioException {
         int id = Validaciones.convertirEnteroPositivo("Identificación", idTexto);
         String apellido = Validaciones.validarTextoSeguro("Apellido", apellidoTexto);
         String nombre = Validaciones.validarTextoSeguro("Nombre", nombreTexto);
-        int edad = Validaciones.convertirEnteroNoNegativo("Edad", edadTexto);
-        Validaciones.validarRango("Edad", edad, EDAD_MINIMA, EDAD_MAXIMA);
+        int edad = validarEdad(edadTexto);
+        int dorsal = validarDorsal(dorsalTexto);
 
         try {
             Equipo equipo = resolverEquipo(equipoElegido);
@@ -42,8 +42,9 @@ public class JugadorControlador {
             if (repoJugadores.existe(id)) {
                 throw new ReglaNegocioException("Ya existe un jugador con la identificación " + id + ".");
             }
+            validarDorsalLibre(equipo, dorsal, id);
 
-            Jugador jugador = new Jugador(id, apellido, nombre, edad, equipo);
+            Jugador jugador = new Jugador(id, nombre, apellido, edad, equipo, dorsal);
             repoJugadores.agregar(jugador);
             equipo.agregarJugador(jugador);
         } catch (IOException e) {
@@ -64,28 +65,32 @@ public class JugadorControlador {
         }
     }
 
-    public void modificar(String idTexto, String apellidoTexto, String nombreTexto,String edadTexto, Equipo equipoElegido) throws ReglaNegocioException {
+    public void modificar(String idTexto, String apellidoTexto, String nombreTexto, String edadTexto,
+            String dorsalTexto, Equipo equipoElegido) throws ReglaNegocioException {
         int id = Validaciones.convertirEnteroPositivo("Identificación", idTexto);
         String apellido = Validaciones.validarTextoSeguro("Apellido", apellidoTexto);
         String nombre = Validaciones.validarTextoSeguro("Nombre", nombreTexto);
-        int edad = Validaciones.convertirEnteroNoNegativo("Edad", edadTexto);
-        Validaciones.validarRango("Edad", edad, EDAD_MINIMA, EDAD_MAXIMA);
+        int edad = validarEdad(edadTexto);
+        int dorsal = validarDorsal(dorsalTexto);
 
         try {
             Jugador jugador = buscarObligatorio(id);
             Equipo nuevo = resolverEquipo(equipoElegido);
             Equipo anterior = jugador.getEquipo();
 
+            validarDorsalLibre(nuevo, dorsal, id);
+
             jugador.setApellido(apellido);
             jugador.setNombre(nombre);
             jugador.setEdad(edad);
+            jugador.setDorsal(dorsal);
 
             if (anterior == null || anterior.getId() != nuevo.getId()) {
                 if (anterior != null) {
                     anterior.quitarJugador(jugador);
                 }
-                nuevo.agregarJugador(jugador);
                 jugador.setEquipo(nuevo);
+                nuevo.agregarJugador(jugador);
             }
 
             repoJugadores.actualizar(jugador);
@@ -108,7 +113,6 @@ public class JugadorControlador {
         }
     }
 
-    /** Equipos para llenar el combo del formulario. */
     public List<Equipo> listarEquiposDisponibles() throws ReglaNegocioException {
         try {
             return repoEquipos.listar();
@@ -117,21 +121,43 @@ public class JugadorControlador {
         }
     }
 
-    /** Para quienes hagan estadísticas (RF29-RF32): busca un jugador por id numérico. */
+    public List<Jugador> consultarPlantilla(Equipo equipoElegido) throws ReglaNegocioException {
+        try {
+            return new ArrayList<>(resolverEquipo(equipoElegido).getJugadores());
+        } catch (IOException e) {
+            throw new ReglaNegocioException("No se pudo leer la información de los equipos.", e);
+        }
+    }
+
     public Jugador buscarJugador(int id) throws ReglaNegocioException {
         return buscarObligatorio(id);
     }
 
-    /** Para quienes hagan estadísticas: jugadores de un equipo. */
     public List<Jugador> listarPorEquipo(int idEquipo) throws ReglaNegocioException {
         try {
             Equipo equipo = repoEquipos.buscarPorId(idEquipo);
             if (equipo == null) {
                 throw new ReglaNegocioException("No se encontró ningún equipo con el ID " + idEquipo + ".");
             }
-            return equipo.getJugadores();
+            return new ArrayList<>(equipo.getJugadores());
         } catch (IOException e) {
             throw new ReglaNegocioException("No se pudo leer la información de los equipos.", e);
+        }
+    }
+
+    private int validarEdad(String edadTexto) throws ReglaNegocioException {
+        int edad = Validaciones.convertirEnteroNoNegativo("Edad", edadTexto);
+        return Validaciones.validarRango("Edad", edad, EDAD_MINIMA, EDAD_MAXIMA);
+    }
+
+    private int validarDorsal(String dorsalTexto) throws ReglaNegocioException {
+        int dorsal = Validaciones.convertirEnteroPositivo("Dorsal", dorsalTexto);
+        return Validaciones.validarRango("Dorsal", dorsal, DORSAL_MINIMO, DORSAL_MAXIMO);
+    }
+
+    private void validarDorsalLibre(Equipo equipo, int dorsal, int idJugador) throws ReglaNegocioException {
+        if (equipo.dorsalOcupado(dorsal, idJugador)) {
+            throw new ReglaNegocioException("El dorsal " + dorsal + " ya está ocupado en " + equipo.getNombre() + ".");
         }
     }
 

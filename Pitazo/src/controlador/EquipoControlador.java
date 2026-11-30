@@ -76,7 +76,7 @@ public class EquipoControlador {
         int id = Validaciones.convertirEnteroPositivo("ID", idTexto);
         Equipo equipo = buscarObligatorio(id);
 
-        if (equipo.tieneJugador(id)) {
+        if (equipo.tieneJugadores()) {
             throw new ReglaNegocioException(
                     "No se puede eliminar el equipo porque tiene jugadores.");
         }
