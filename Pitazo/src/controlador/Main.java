@@ -28,7 +28,7 @@ public class Main {
             // TODO compañeros: crear aquí sus controladores
 
            /* SwingUtilities.invokeLater(() ->
-                    new formPrincipal(equipoControlador, jugadorControlador).setVisible(true)); */
+                    new FrmPrincipal(equipoControlador, jugadorControlador).setVisible(true)); */
 
         } catch (IOException e) {
             JOptionPane.showMessageDialog(null,
