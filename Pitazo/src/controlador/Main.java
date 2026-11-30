@@ -7,8 +7,10 @@ package controlador;
 import java.io.IOException;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+import modelo.datos.RepositorioCampeonato;
 import modelo.datos.RepositorioEquipo;
 import modelo.datos.RepositorioJugador;
+import modelo.datos.RepositorioPartido;
 
 /**
  *
@@ -21,10 +23,16 @@ public class Main {
             // Orden: primero lo que no depende de nada, luego lo que depende.
             RepositorioEquipo repoEquipos = new RepositorioEquipo("datos/equipos.txt");
             RepositorioJugador repoJugadores = new RepositorioJugador(repoEquipos, "datos/jugadores.txt");
-            // TODO compañeros: crear aquí sus repositorios (estadios, campeonatos, partidos...)
+            RepositorioCampeonato repoCampeonatos = new RepositorioCampeonato("datos/campeonatos.txt");
+            RepositorioPartido repoPartidos = new RepositorioPartido("datos/partidos.txt");
+            // TODO compañeros: crear aquí sus repositorios (estadios, usuarios...)
 
             EquipoControlador equipoControlador = new EquipoControlador(repoEquipos);
             JugadorControlador jugadorControlador = new JugadorControlador(repoJugadores, repoEquipos);
+            CampeonatoControlador campeonatoControlador =
+                    new CampeonatoControlador(repoCampeonatos, repoEquipos, repoPartidos);
+            EstadisticaControlador estadisticaControlador =
+                    new EstadisticaControlador(repoJugadores, repoEquipos);
             // TODO compañeros: crear aquí sus controladores
 
            /* SwingUtilities.invokeLater(() ->
